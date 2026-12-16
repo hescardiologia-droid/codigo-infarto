@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registro Código Infarto</title>
 
+<!-- Instalación como aplicación (PWA) -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#b30000">
 <link rel="icon" href="icon-192.png">
@@ -229,6 +230,11 @@ font-weight:normal; margin:0; padding:7px 4px; cursor:pointer; border-radius:4px
 .checklist-panel label.check:hover{ background:#f3f6fa; }
 .checklist-panel input[type=checkbox]{ width:18px; height:18px; margin:0; padding:0; flex:none; }
 .otro-caja{ display:none; }
+
+/* Enlace al módulo de consulta */
+.enlace-consulta{ margin:36px 0 0; padding-top:14px; border-top:1px solid #eee; text-align:center; font-size:14px; color:#777; }
+.enlace-consulta a{ color:#b30000; font-weight:bold; }
+.enlace-consulta span{ display:block; margin-top:2px; font-size:12.5px; }
 
 /* Editor de imágenes */
 button.btn-editar{ margin-top:8px; }
@@ -729,6 +735,11 @@ Generar mensaje para médico</button>
 <div id="mensajeChat" class="result"></div>
 <button type="button" onclick="generarMensajeChat()">
 Generar mensaje para chat</button>
+
+<p class="enlace-consulta">
+<a href="consulta/">Consulta de casos anteriores y estadísticas</a>
+<span>(requiere usuario y contraseña)</span>
+</p>
   
 <!-- ================== EDITOR DE IMÁGENES ================== -->
 <div id="editorModal" class="editor-modal" style="display:none">
@@ -1825,6 +1836,10 @@ const blob = await Packer.toBlob(doc);
 const nombreArchivo = val("nombre") + " reporte_codigo_infarto.docx";
 saveAs(blob, nombreArchivo);
 
+// Los mensajes en pantalla quedan iguales a los que se registran en el censo
+generarMensajePaciente();
+generarMensajeChat();
+
 // Guardar copia en Drive + registrar en hoja de cálculo
 await enviarANube(blob, nombreArchivo);
 
@@ -1838,7 +1853,9 @@ console.error(err);
 }
 
 
-function generarMensajePaciente() {
+// Texto del mensaje para el médico que presentó el caso.
+// Devuelve "" si aún no hay destino (así no se registra un mensaje incompleto en el censo).
+function textoMensajePaciente() {
     const destino = val("destino");
     const resolucion = val("resolucion");
     const comentarios = val("comentarios");
@@ -1894,7 +1911,7 @@ function generarMensajePaciente() {
         "uno N.º 18 y otro N.º 20.\n\n";
 
     } else {
-        mensaje = "Seleccione un destino para generar las indicaciones.";
+        return "";
     }
 
     // Agregar comentarios finales, si existen
@@ -1902,14 +1919,18 @@ function generarMensajePaciente() {
         mensaje += "Recuerde además: " + comentarios;
     }
 
-    document.getElementById("mensajePaciente").innerText = mensaje;
+    return mensaje;
+}
+
+function generarMensajePaciente() {
+    document.getElementById("mensajePaciente").innerText =
+        textoMensajePaciente() || "Seleccione un destino para generar las indicaciones.";
 }
 
 
-function generarMensajeChat(){
+function textoMensajeChat(){
 
-let mensaje = 
-"Se ACEPTA paciente: " + val("nombre") + "\n" +
+return "Se ACEPTA paciente: " + val("nombre") + "\n" +
 "Para: " + val("resolucion") + "\n" +
 "Desde: " + val("hospital") + "\n" +
 "A: " + val("destino") + "\n\n" +
@@ -1919,8 +1940,10 @@ let mensaje =
 "Medico de contacto: " + val("medico") + ", Telefono de contacto: " + val("telefono")
 ;
 
-document.getElementById("mensajeChat").innerText = mensaje;
+}
 
+function generarMensajeChat(){
+document.getElementById("mensajeChat").innerText = textoMensajeChat();
 }
 
 $(document).ready(function() {
@@ -2017,7 +2040,10 @@ function construirRegistro(){
     "Resolución": val("resolucion"),
     "Destino": val("destino"),
     "Médico que atiende": val("dr_atiende"),
-    "Hora programada cateterismo": val("arrivo")
+    "Hora programada cateterismo": val("arrivo"),
+    // Mensajes generados automáticamente (se revisan y corrigen en el módulo de consulta)
+    "Mensaje para médico": textoMensajePaciente(),
+    "Mensaje para chat": textoMensajeChat()
   };
 }
 
@@ -2069,4 +2095,3 @@ async function reintentarEnvio(){
 
 </body>
 </html>
-

@@ -2,7 +2,7 @@
 // Página y archivos propios: primero la red (siempre la versión más nueva) y, sin señal, la copia guardada.
 // Bibliotecas externas (docx, jQuery, select2...): se guardan la primera vez y se reutilizan.
 // Los envíos a Google (POST) nunca pasan por la caché.
-const CACHE = "codigo-infarto-v1";
+const CACHE = "codigo-infarto-v2";
 const CDN = ["unpkg.com", "cdnjs.cloudflare.com", "code.jquery.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {
